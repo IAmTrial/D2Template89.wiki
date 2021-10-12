@@ -25,9 +25,9 @@ Scroll up. We can see that there are two branches of code underneath the `je`. W
 [[Example---Enabling-Multibox-with-NOP-Patch/Target.PNG]]
 
 In our case, we will avoid the red area of code using a NOP patch. You will need to answer the following questions.
-- Which DLL that contains the code that we want to disable?
+- Which DLL contains the code that we want to disable?
 - Where in the DLL do we want to start applying our patch? In other words, what is the offset of the starting point for the red area within the DLL?
-- Where in the DLL do we want to patch to stop? This should be a position **that we do not want to include** in the patch.
+- Where in the DLL do we want the patch to stop? This should be a position **that we do not want to include** in the patch.
 
 All of the answers can be found by taking a look at the screenshot above.
 
@@ -75,6 +75,6 @@ static struct Patch patches[] = {
 ```
 
 So, here are the answers to the questions:
-- Which DLL that contains the code that we want to disable? **D2GFX.dll**
+- Which DLL contains the code that we want to disable? **D2GFX.dll**
 - Where in the DLL do we want to start applying our patch? In other words, what is the offset of the starting point for the red area within the DLL? **0x446C**
-- Where in the DLL do we want to patch to stop? This should be a position **that we do not want to include** in the patch. **0x44B5**
+- Where in the DLL do we want the patch to stop? This should be a position **that we do not want to include** in the patch. **0x44B5**
