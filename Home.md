@@ -1,1 +1,2 @@
 # D2Template89 Wiki
+D2Template89 is a rewrite-fork of D2Template in C89. It retains the patch format from D2Template, while rewriting the core code to be easier to extend. It is written in C89 in order to maximize compiler choice, but this is not a strict requirement for those seeking to use it in their own projects. It also supports Windows 9X computers if compiled with the help of its included Visual C++ 6.0 project files.
