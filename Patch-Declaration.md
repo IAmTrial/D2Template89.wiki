@@ -10,7 +10,7 @@ struct Patch {
   size_t data_size;
 };
 ```
-Each parameter is described in their own sections in great detail.
+Each parameter is described in their own sections.
 
 ## DLL
 The Diablo II DLL being targeted for patching. The following DLLs are defined in `src/d2_dll.h` as being available for patching.
