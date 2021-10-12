@@ -4,19 +4,20 @@ A NOP patch, otherwise known as a no-operation patch, is a code edit patch that 
 Diablo II typically prevents more than one copy of the game from opening. There are multiple ways to disable this check, with the most commonly used is a simply `jmp` operation. This tutorial will instead implement the same functionality using a NOP patch. Note that the game version being used to demonstrate this functionality is 1.10. Although the addresses will be different, this should work for all versions of the game supported by D2Template89.
 
 The first thing we will need is a hint to figure out what to patch.
-// Add screenshot
+[Example---Enabling-Multibox-with-NOP-Patch/multibox_hint.PNG]
 
 In the picture, you will see the text `Only one copy of Diablo II may run at a time.` in the message box that popped up. We can use this text to help us find the patch address.
-// Add screenshot
+[Example---Enabling-Multibox-with-NOP-Patch/Text_Scan.PNG]
 
 This will only give us the position where the text is stored. We will need to find out where in the code this text is used.
-// Add screenshot
+[Example---Enabling-Multibox-with-NOP-Patch/Address_Scan.PNG]
 
 Now that we've found the position where the text is used, we will want to jump to that address.
-// Add screenshot
+[Example---Enabling-Multibox-with-NOP-Patch/Go_to_address.PNG]
+[Example---Enabling-Multibox-with-NOP-Patch/Go_to_address_02.PNG]
 
 Scroll up. We can see that there are two branches of code underneath the `je`. We can see that the area covered by the red line is the branch code that contains the usage of the `Only one copy...` text. This means that we do not want to execute this code. We want to instead guarantee that the code in the blue is always executed.
-// Add screenshot
+[Example---Enabling-Multibox-with-NOP-Patch/Target.PNG]
 
 In our case, we will avoid the red area of code using a NOP patch. You will need to answer the following questions.
 - Which DLL that contains the code that we want to disable?
