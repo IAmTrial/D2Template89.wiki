@@ -1,7 +1,7 @@
 The project is written in C89 (as its name implies) and NASM. This is done to accommodate for compiler choices.
 
 ## CMake
-CMake provides one of the best ways to generate a specific project file. Compilation under specific compilers can be easily tested with CMake, provided that the compiler is installed. What also make CMake effective is that it also liberates the user of having to install an entire IDE. If the standard build tools (e.g. Visual Studio 2017/2019 build tools) are installed, CMake ensures that the compiler executable is called with the correct parameters. This means that project can be edited with vim or emacs, while CMake handles compilation as a Visual Studio 2019 DLL file.
+CMake provides one of the best ways to generate a specific project file. Compilation under specific compilers can be easily tested with CMake, provided that the compiler is installed. What also makes CMake effective is that it also liberates the user of having to install an entire IDE. If the standard build tools (e.g. Visual Studio 2017/2019 build tools) are installed, CMake ensures that the compiler executable is called with the correct parameters. This means that project can be edited with vim or emacs, while CMake handles compilation as a Visual Studio 2019 DLL file.
 
 ## C Compiler
 The project has been tested to compile using the following compilers:
