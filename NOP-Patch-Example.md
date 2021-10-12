@@ -60,7 +60,7 @@ static struct Patch patches[] = {
 };
 ```
 
-We know that we the payload is not a function of any kind. We just want NOP values to be repeated throughout the code marked as the red area. Since this is C89, we do not have access to `bool`, `true`, nor `false` (I highly do not recommend using `TRUE` or `FALSE` from `windows.h`).
+We know that the payload is not a function of any kind. We just want NOP values to be repeated throughout the code marked as the red area. Since this is C89, we do not have access to `bool`, `true`, nor `false` (I highly do not recommend using `TRUE` or `FALSE` from `windows.h`).
 ```C
 static struct Patch patches[] = {
   { D2Dll_kD2GFX, 0x446C, kPatchNop, 0, },
