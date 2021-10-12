@@ -1,7 +1,7 @@
 A NOP patch, otherwise known as a no-operation patch, is a code edit patch that disables the functionality of code. They are usually used when the effects of the original code is undesirable, or when new space needs to be "cleared" in order to apply another code edit patch.
 
 ## Example: Multibox Patch
-Diablo II typically prevents more than one copy of the game from opening. There are multiple ways to disable this check, with the most commonly used is a simply `jmp` operation. This tutorial will instead implement the same functionality using a NOP patch. Note that the game version being used to demonstrate this functionality is 1.10. Although the addresses will be different, this should work for all versions of the game supported by D2Template89.
+Diablo II typically prevents more than one copy of the game from opening. There are multiple ways to disable this check, with the most commonly used being a simple `jmp` operation. This tutorial will instead implement the same functionality using a NOP patch. Note that the game version being used to demonstrate this functionality is 1.10. Although the addresses will be different, this should work for all versions of the game supported by D2Template89.
 
 The first thing we will need is a hint to figure out what to patch.
 
