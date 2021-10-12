@@ -49,32 +49,32 @@ static struct Patch patches[] = {
 Next, we will need the answer to the second question.
 ```C
 static struct Patch patches[] = {
-  { D2Dll_kD2GFX, 0x44C6, },
+  { D2Dll_kD2GFX, 0x446C, },
 };
 ```
 
 Next, we will need to use `kPatchNop` from `src/patch_const.h` to help us apply a NOP patch. Do note that the internal patching core has a special case check for this exact `kPatchNop` variable. Therefore, when we seek to apply a NOP patch, we should take care not to use alternatives or substitutes that appear to have similar functionality.
 ```C
 static struct Patch patches[] = {
-  { D2Dll_kD2GFX, 0x44C6, kPatchNop, },
+  { D2Dll_kD2GFX, 0x446C, kPatchNop, },
 };
 ```
 
 We know that we the payload is not a function of any kind. We just want NOP values to be repeated throughout the code marked as the red area. Since this is C89, we do not have access to `bool`, `true`, nor `false` (I highly do not recommend using `TRUE` or `FALSE` from `windows.h`).
 ```C
 static struct Patch patches[] = {
-  { D2Dll_kD2GFX, 0x44C6, kPatchNop, 0, },
+  { D2Dll_kD2GFX, 0x446C, kPatchNop, 0, },
 };
 ```
 
 Finally, we require a combination of the answers to question 2 and 3 to answer to fill in the final part of the patch. While you could do the math in a hexadecimal calculator, it actually helps more with documentation purposes to perform the math within the code itself. There are no downsides to doing this, as the compiler will optimize the expression down to the correct answer.
 ```C
 static struct Patch patches[] = {
-  { D2Dll_kD2GFX, 0x44C6, kPatchNop, 0, 0x44B5 - 0x44C6 },
+  { D2Dll_kD2GFX, 0x446C, kPatchNop, 0, 0x44B5 - 0x446C },
 };
 ```
 
 So, here are the answers to the questions:
 - Which DLL that contains the code that we want to disable? **D2GFX.dll**
-- Where in the DLL do we want to start applying our patch? In other words, what is the offset of the starting point for the red area within the DLL? **0x44C6**
+- Where in the DLL do we want to start applying our patch? In other words, what is the offset of the starting point for the red area within the DLL? **0x446C**
 - Where in the DLL do we want to patch to stop? This should be a position **that we do not want to include** in the patch. **0x44B5**
