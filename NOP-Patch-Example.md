@@ -67,7 +67,7 @@ static struct Patch patches[] = {
 };
 ```
 
-Finally, we require a combination of the answers to question 2 and 3 to answer to fill in the final part of the patch. While you could do the math in a hexadecimal calculator, it actually helps more with documentation purposes to perform the math within the code itself. There are no downsides to doing this, as the compiler will optimize the expression down to the correct answer.
+Finally, we require a combination of the answers to question 2 and 3 to fill in the final part of the patch. While you could do the math in a hexadecimal calculator, it actually helps more with documentation purposes to perform the math within the code itself. There are no downsides to doing this, as the compiler will optimize the expression down to the correct answer.
 ```C
 static struct Patch patches[] = {
   { D2Dll_kD2GFX, 0x446C, kPatchNop, 0, 0x44B5 - 0x446C },
