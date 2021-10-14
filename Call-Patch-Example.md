@@ -41,11 +41,11 @@ If everything is done correctly, you will notice that the loop constantly jumps 
 
 [[Call_Patch_Example/Debug_End.PNG]]
 
-If you scroll down, you will find the return opcodes that are called when the game exits. Before you apply the next steps, make sure you are in a game. What you will need to do is to set breakpoints on both `ret` opcodes. Since we don't know which of the two are responsible for leaving the function, we will want to have both ready.
+If you scroll down, you will find the return opcodes that are called when the game exits. Before you apply the next steps, make sure you are in a game. What you will need to do is set breakpoints on both `ret` opcodes. Since we don't know which of the two are responsible for leaving the function, we will want to have both ready.
 
 [[Call_Patch_Example/Debug2_Start.PNG]]
 
-Next, we will Save and Exit the game. The breakpoint should have been triggered, and we will just Step Over once. We will find our debugger in the function responsible for calling the function that contains the game loop. Ideally, we would also want to test that this function is not triggered by any other circumstances. To do so, you would set a breakpoint at a position prior to the game loop function call, and perform various actions that may potentially trigger the breakpoint. However, since we are running 1.10, we can see the game is logging the game creation before the game loop function is called. This should be conclusive proof that this is indeed the target patch area.
+Next, Save and Exit the game. The breakpoint should have been triggered, and we will just Step Over once. We will find our debugger in the function responsible for calling the function that contains the game loop. Ideally, we would also want to test that this function is not triggered by any other circumstances. To do so, you would set a breakpoint at a position prior to the game loop function call, and perform various actions that may potentially trigger the breakpoint. However, since we are running 1.10, we can see the game is logging the game creation before the game loop function is called. This should be conclusive proof that this is indeed the target patch area.
 
 [[Call_Patch_Example/Debug2_End.PNG]]
 
@@ -54,11 +54,13 @@ The next step is to figure out where we would like to patch. It may be difficult
 
 The first thing we need to acknowledge is that our patches require a minimum of 5 bytes. The reason for this is that our call opcode is 1 byte, while a relative function offset is 4 bytes in x86.
 
-Next, we need to look for a spot that heavily utilize registers while also involving the least number of addresses. This is because our patch overrides section of the code, and we need to ensure that the state of the game matches with the expectations of the code. This means that registers and variables need to match assumptions, unless they are the target of our patch. Registers also tend to be easier to access and write to than addresses, which require an entire hierarchy of definitions. In our case, we don't seek to change the state of any variables or registers.
+Next, we need to look for an area that heavily utilizes registers while also involving the least amount of absolute addressing. Absolute addressing is when instructions directly access, modify, or execute something in fixed location in memory. An example of this is `mov dword [D2Client.dll+0x7452], eax`. In x86, register manipulation tends to be quicker to replicate than manipulations that include absolute addressing. Manipulations involving absolute addresses require an entire hierarchy of definitions before we can modify them. 
+
+Because our patch overrides portions of the code, and we need to ensure that the state of the game matches with the expectations of the code that surrounds our patch. This means that registers and variables in memory need to match assumptions, unless they are the target of our patch. In our case, we don't seek to change the state of any variables or registers, so we want to avoid patching on code that involves absolute addressing.
 
 Finally, if we choose a spot that contains a `call` opcode, we will want to make sure that the expected state of the stack and registers are preserved before we replicate that function call.
 
-Take some time to look at the above screenshots and see if you can notice some of those patterns. If you are finished, an annotated version of the same code will be included below.
+Take some time to look at the above screenshots and see if you can notice some of those patterns. When you are finished, see below for the color-annotated version of the same code.
 
 [[Call_Patch_Example/Debug2_End_Patch_Spots.PNG]]
 
