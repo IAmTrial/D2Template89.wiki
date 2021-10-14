@@ -74,6 +74,8 @@ static struct Patch patches[] = {
 };
 ```
 
+With this, the patch should be ready. Compile the code, and load the DLL into the game process, at a point prior to the execution of the checking code. If done correctly, the game executable should no longer have any restrictions on game process instances.
+
 So, here are the answers to the questions:
 - Which DLL contains the code that we want to disable? **D2GFX.dll**
 - Where in the DLL do we want to start applying our patch? In other words, what is the offset of the starting point for the red area within the DLL? **0x446C**
