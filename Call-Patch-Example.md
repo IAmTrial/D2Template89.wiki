@@ -64,7 +64,7 @@ Take some time to look at the above screenshots and see if you can notice some o
 
 [[Call_Patch_Example/Debug2_End_Patch_Spots.PNG]]
 
-In this screenshot, the sections colored in black are completely unusable. While they may be suitable for adding patches, they appear only after the game loop is finished. In other words, if we were to patch the black section, our "Hello world!" message will only appear after "Save and Exit" is selected. The red section is technically usable, but not very quick to deal with. This is due to the use of prevalent usage of addresses. If we were to patch this area, we would need to add new definitions just to reimplement the functionality of that area. Lastly, the blue area is suitable for quickly patching and dealing with the replacement code.
+In this screenshot, the sections colored in black are completely unusable. While they may be suitable for adding patches, they appear only after the game loop is finished. In other words, if we were to patch the black section, our "Hello world!" message will only appear after "Save and Exit" is selected. The red section is technically usable, but not very quick to deal with. This is due to the usage of absolute addressing. If we were to patch this area, we would need to add new definitions just to reimplement the functionality of that area. Lastly, the blue area is suitable for quickly patching and dealing with the replacement code.
 
 Take some time to look at the above screenshots and answer the following questions:
 
@@ -73,7 +73,7 @@ Take some time to look at the above screenshots and answer the following questio
 - Where in the DLL do we want our patch to stop?
 
 ## Writing the Patch
-Hopefully, you've figured out the answers before arriving at this point. Since GitHub does not have official support for spoiler tags, the answers will be written at the end of this section. To write our patch, we will want to go to src/patches.c.
+Hopefully, you've figured out the answers before arriving at this point. Since GitHub does not have official support for spoiler tags, the answers will be written at the end of this section. To write our patch, we will want to go to `src/patches.c`.
 
 ```C
 #include "patches.h"
@@ -116,7 +116,7 @@ static struct Patch patches[] = {
 Next, we will need to use `kPatchNop` and `kPatchCall` from `src/patch_const.h` to help us apply a call patch. We use the NOP patch to clear the area for patching, and the call byte to start a call patch. In addition, we need to declare a shim that will act as the intermediate layer between our custom function and the original Diablo II code. We will define the shim later.
 
 ```C
-/* In another file, perhaps src/hello_world.h */
+/* In src/hello_world.h */
 extern void PopUpHelloWorld_Shim(void);
 
 /* In src/patches.c */
@@ -136,7 +136,7 @@ static struct Patch patches[] = {
 Next, we will need to specify that the NOP patch and call byte are not relative, but the function pointer is relative. Since this is C89, we do not have access to `bool`, `true`, nor `false` (I highly do not recommend using `TRUE` or `FALSE` from `windows.h`).
 
 ```C
-/* In another file, perhaps src/hello_world.h */
+/* In src/hello_world.h */
 extern void PopUpHelloWorld_Shim(void);
 
 /* In src/patches.c */
@@ -153,10 +153,10 @@ static struct Patch patches[] = {
 };
 ```
 
-Finally, we will use a combination of our answers to questions 2 and 3 to specify the patch size. While you could do the math in a hexadecimal calculator, it actually helps more with documentation purposes to perform the math within the code itself. There are no downsides to doing this, as the compiler will optimize the expression down to the correct answer. As a reminder, a call patch must be at least 5 bytes in size. You may notice also that our NOP patch is exactly 5 bytes, and will not have any effect on the program, after the other patches are applied. While this is true, the NOP patch would become necessary when the patch needs to clear out more than 5 bytes in size.
+Finally, we will use a combination of our answers to questions 2 and 3 to specify the patch size. While you could do the math in a hexadecimal calculator, it actually helps more with documentation purposes to perform the math within the code itself. There are no downsides to doing this, as the compiler will optimize the expression down to the correct answer. As a reminder, a call patch must be at least 5 bytes in size. You may notice also that our NOP patch is exactly 5 bytes, and will not have any effect on the program, after the other patches are applied. While this is true, the NOP patch would become necessary when the patch needs to clear out more than 5 bytes in size, so keep that in mind when working with call patches beyond this tutorial.
 
 ```C
-/* In another file, perhaps src/hello_world.h */
+/* In src/hello_world.h */
 extern void PopUpHelloWorld_Shim(void);
 
 /* In src/patches.c */
@@ -212,10 +212,12 @@ Now we will need to implement the shim. In `src/hello_world_shim.asm`, we will i
 
 ```ASM
 ; An underscore is prepended to functions declared __cdecl. Otherwise,
-; the default calling convention is use, which is usually __cdecl.
+; the default calling convention is used, which is usually __cdecl.
+; This is the function we will define in this file.
 global _PopUpHelloWorld_Shim
 
-; This allows us to reference the PopUpHelloWorld in our ASM code.
+; This allows us to reference PopUpHelloWorld in our ASM code. We
+; do not define this function in this file.
 extern _PopUpHelloWorld
 
 ; These are other sections. They aren't necessary here.
@@ -235,7 +237,7 @@ Here is the shim I would use for this job:
 
 ```ASM
 ; An underscore is prepended to functions declared __cdecl. Otherwise,
-; the default calling convention is use, which is usually __cdecl.
+; the default calling convention is used, which is usually __cdecl.
 ; This is the function we will define in this file.
 global _PopUpHelloWorld_Shim
 
@@ -257,6 +259,7 @@ _PopUpHelloWorld_Shim:
     push eax
     call ebx
 
+    ; x86 function prologue.
     push ebp
     mov ebp, esp
 
@@ -283,3 +286,8 @@ _PopUpHelloWorld_Shim:
 With this, the patch should be ready. Make sure to add the files `src/hello_world.c`, `src/hello_world.h`, and `src/hello_world_shim.asm` to the CMakeLists.txt file. Compile the code, and load the DLL into the game process. While the DLL is loaded, every time a game is created, you should see the "Hello world!" message pop up.
 
 [[Call_Patch_Example/Success.PNG]]
+
+Answers to the above questions:
+- Which DLL contains the code that we want to replace? **D2Client.dll**
+- Where in the DLL do we want to start applying our patch? **0xB4F7**
+- Where in the DLL do we want our patch to stop? **0xB4FC**
