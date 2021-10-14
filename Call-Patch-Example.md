@@ -33,7 +33,7 @@ Move the cursor around to log writes to the cursor's position-x.
 
 [[Call_Patch_Example/Mouse_Cursor_X_Writes.PNG]]
 
-Once we jump to the correct point in the game code, we will want to set a breakpoint somewhere near the `mov`. Next, you will want to find the keyboard shortcut for your debugger's Step Over functionality. Do not press the Step Into or Step Out option. Hold down the keyboard shortcut until you notice that the game is noticeably looping over the same lines of code. If the debugger leaves debugger tracing after the first Step Over, try to set the breakpoint at a different nearby starting place.
+Once we jump to the correct point in the game code, we will want to set a breakpoint somewhere near the `mov`. Next, move your mouse into the game window. This should trigger the breakpoint. Disable the breakpoint before continuing. Next, you will want to find the keyboard shortcut for your debugger's Step Over functionality. Do not press the Step Into or Step Out option. Hold down the keyboard shortcut until you notice that the game is noticeably looping over the same lines of code. If the debugger leaves debugger tracing after the first Step Over, try to set the breakpoint at a different nearby starting place.
 
 [[Call_Patch_Example/Debug_Start.PNG]]
 
@@ -41,7 +41,7 @@ If everything is done correctly, you will notice that the loop constantly jumps 
 
 [[Call_Patch_Example/Debug_End.PNG]]
 
-If you scroll down, you will find the return opcodes that are called when the game exits. Before you apply the next steps, make sure you are in a game. What you will need to do is set breakpoints on both `ret` opcodes. Since we don't know which of the two are responsible for leaving the function, we will want to have both ready.
+If you scroll down, you will find the return opcodes that are called when the game exits. Before you apply the next steps, make sure you are in a game. What you will need to do is set breakpoints on both `ret` opcodes. Since we don't know which of the two are responsible for leaving the function, we will want to have both ready. You can now safely leave debug stepping now by selecting the debugger's Run option.
 
 [[Call_Patch_Example/Debug2_Start.PNG]]
 
