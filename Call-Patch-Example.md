@@ -18,27 +18,33 @@ We will first want to select a character and create a single player game. Since 
 
 Since we cannot know the exact value of the cursor's x-position, we can get a pretty good approximation after 8 scans using the "Smaller/Lesser than" and "Bigger/Greater than" options. Before you scan, you will want to move the mouse either to the left half or the right half of the screen, respectively. Make sure that you are scanning for a value equal to half the game's window width. That will be 320 in 640x480 mode, and 400 in 800x600 mode.
 
-[[add screenshot]]
-[[add screenshot]]
+[[Call_Patch_Example/Scan_Smaller.PNG]]
+[[Call_Patch_Example/Scan_Bigger.PNG]]
 
 The variable we are looking for should be something that changes only when the mouse moves, and must not fluctuate to unexpected values. My advice is to have the game window open at the same time you have line-of-sight to the scan table, so you can move the game cursor to update the values. Once you have found the correct variable, add its address to the address table. If you cannot find the variable, retry the steps above.
 
-[[add screenshot]]
+[[Call_Patch_Example/Mouse_Cursor_X.PNG]]
 
 Next, we will want to find out what code is responsible for modifying the variable. Remember that we are doing this simply to find an appropriate address to set a breakpoint.
 
-[[add screenshot]]
-[[add screenshot]]
+[[Call_Patch_Example/Mouse_Cursor_X_FindWrites.PNG]]
+[[Call_Patch_Example/Mouse_Cursor_X_Writes.PNG]]
 
 Once we jump to the correct point in the game code, we will want to set a breakpoint somewhere near the `mov`. Next, you will want to find the keyboard shortcut for your debugger's Step Over functionality. Do not press the Step Into or Step Out option. Hold down the keyboard shortcut until you notice that the game is noticeably looping over the same lines of code. If the debugger leaves debugger tracing after the first Step Over, try to set the breakpoint at a different nearby starting place.
 
-If everything is done correctly, you will notice that the loop constantly jumps to an address at D2Client.dll, offset 0x25E6. If you scroll down, you will find the return opcodes that are called when the game exits. Before you apply the next steps, make sure you are in a game. What you will need to do is to set breakpoints on both `ret` opcodes. Since we don't know which of the two are responsible for leaving the function, we will want to have both ready.
+[[Call_Patch_Example/Debug_Start.PNG]]
 
-[[add screenshot]]
+If everything is done correctly, you will notice that the loop constantly jumps to an address at D2Client.dll, offset 0x25E6.
+
+[[Call_Patch_Example/Debug_End.PNG]]
+
+If you scroll down, you will find the return opcodes that are called when the game exits. Before you apply the next steps, make sure you are in a game. What you will need to do is to set breakpoints on both `ret` opcodes. Since we don't know which of the two are responsible for leaving the function, we will want to have both ready.
+
+[[Call_Patch_Example/Debug2_Start.PNG]]
 
 Next, we will Save and Exit the game. The breakpoint should have been triggered, and we will just Step Over once. We will find our debugger in the function responsible for calling the function that contains the game loop. Ideally, we would also want to test that this function is not triggered by any other circumstances. To do so, you would set a breakpoint at a position prior to the game loop function call, and perform various actions that may potentially trigger the breakpoint. However, since we are running 1.10, we can see the game is logging the game creation before the game loop function is called. This should be conclusive proof that this is indeed the target patch area.
 
-[[add screenshot]]
+[[Call_Patch_Example/Debug2_End.PNG]]
 
 ## Patch Location
 The next step is to figure out where we would like to patch. It may be difficult for a beginner to figure out where to patch, but there are some patterns that can be used to figure out where to start.
@@ -51,7 +57,7 @@ Finally, if we choose a spot that contains a `call` opcode, we will want to make
 
 Take some time to look at the above screenshots and see if you can notice some of those patterns. If you are finished, an annotated version of the same code will be included below.
 
-[[add screenshot]]
+[[Call_Patch_Example/Debug2_End_Patch_Spots.PNG]]
 
 In this screenshot, the sections colored in black are completely unusable. While they may be suitable for adding patches, they appear only after the game loop is finished. In other words, if we were to patch the black section, our "Hello world!" message will only appear after "Save and Exit" is selected. The red section is technically usable, but not very quick to deal with. This is due to the use of prevalent usage of addresses. If we were to patch this area, we would need to add new definitions just to reimplement the functionality of that area. Lastly, the blue area is suitable for quickly patching and dealing with the replacement code.
 
@@ -271,4 +277,4 @@ _PopUpHelloWorld_Shim:
 
 With this, the patch should be ready. Make sure to add the files `src/hello_world.c`, `src/hello_world.h`, and `src/hello_world_shim.asm` to the CMakeLists.txt file. Compile the code, and load the DLL into the game process. While the DLL is loaded, every time a game is created, you should see the "Hello world!" message pop up.
 
-[[add screenshot]]
+[[Call_Patch_Example/Success.PNG]]
