@@ -52,9 +52,9 @@ Next, Save and Exit the game. The breakpoint should have been triggered, and we 
 ## Patch Location
 The next step is to figure out where we would like to patch. It may be difficult for a beginner to figure out where to patch, but there are some patterns that can be used to figure out where to start.
 
-The first thing we need to acknowledge is that our patches require a minimum of 5 bytes. The reason for this is that our call opcode is 1 byte, while a relative function offset is 4 bytes in x86.
+The first thing we need to acknowledge is that our patches require a minimum of 5 bytes. The reason for this is that our call opcode is 1 byte, while a relative function offset is 4 bytes in x86. This requirement, in conjunction with the next points, can make finding a suitable patch location difficult.
 
-Next, we need to look for an area that heavily utilizes registers while also involving the least amount of absolute addressing. Absolute addressing is when instructions directly access, modify, or execute something in fixed location in memory. An example of this is `mov dword [D2Client.dll+0x7452], eax`. In x86, register manipulation tends to be quicker to replicate than manipulations that include absolute addressing. Manipulations involving absolute addresses require an entire hierarchy of definitions before we can modify them. 
+Next, we need to look for an area that heavily utilizes registers while also involving the least amount of absolute addressing. Absolute addressing is when instructions directly access, modify, or execute something at fixed location in memory. An example of this is `mov dword [D2Client.dll+0x7452], eax`. In x86, register manipulation tends to be quicker to replicate than manipulations that include absolute addressing. Manipulations involving absolute addresses require an entire hierarchy of definitions before we can modify them. 
 
 Because our patch overrides portions of the code, and we need to ensure that the state of the game matches with the expectations of the code that surrounds our patch. This means that registers and variables in memory need to match assumptions, unless they are the target of our patch. In our case, we don't seek to change the state of any variables or registers, so we want to avoid patching on code that involves absolute addressing.
 
