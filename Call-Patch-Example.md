@@ -28,6 +28,9 @@ The variable we are looking for should be something that changes only when the m
 Next, we will want to find out what code is responsible for modifying the variable. Remember that we are doing this simply to find an appropriate address to set a breakpoint.
 
 [[Call_Patch_Example/Mouse_Cursor_X_FindWrites.PNG]]
+
+Move the cursor around to log writes to the cursor's position-x.
+
 [[Call_Patch_Example/Mouse_Cursor_X_Writes.PNG]]
 
 Once we jump to the correct point in the game code, we will want to set a breakpoint somewhere near the `mov`. Next, you will want to find the keyboard shortcut for your debugger's Step Over functionality. Do not press the Step Into or Step Out option. Hold down the keyboard shortcut until you notice that the game is noticeably looping over the same lines of code. If the debugger leaves debugger tracing after the first Step Over, try to set the breakpoint at a different nearby starting place.
