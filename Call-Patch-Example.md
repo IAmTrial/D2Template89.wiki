@@ -54,17 +54,17 @@ The next step is to figure out where we would like to patch. It may be difficult
 
 The first thing we need to acknowledge is that our patches require a minimum of 5 bytes. The reason for this is that our call opcode is 1 byte, while a relative function offset is 4 bytes in x86. This requirement, in conjunction with the next points, can make finding a suitable patch location difficult.
 
-Next, we need to look for an area that heavily utilizes registers while also involving the least amount of absolute addressing. Absolute addressing is when instructions directly access, modify, or execute something at fixed location in memory. An example of this is `mov dword [D2Client.dll+0x7452], eax`. In x86, register manipulation tends to be quicker to replicate than manipulations that include absolute addressing. Manipulations involving absolute addresses require an entire hierarchy of definitions before we can modify them. 
+Next, we need to look for an area that heavily utilizes registers while also involving the least amount of absolute addressing. Absolute addressing is when instructions directly access, modify, or execute something at a fixed location in memory. An example of this is `mov dword [D2Client.dll+0x7452], eax`. In x86, register manipulations tend to be quicker to replicate than manipulations that include absolute addressing. Manipulations involving absolute addresses require an entire hierarchy of definitions, which can be an annoyance for trivial variables or functions. However, they may be required if given no other option, or if the manipulation of that variable or portion of code is the intended goal.
 
-Because our patch overrides portions of the code, and we need to ensure that the state of the game matches with the expectations of the code that surrounds our patch. This means that registers and variables in memory need to match assumptions, unless they are the target of our patch. In our case, we don't seek to change the state of any variables or registers, so we want to avoid patching on code that involves absolute addressing.
+Because our patch overrides portions of the code, we need to ensure that the state of the game matches with the expectations of the code that surrounds our patch. This means that registers and variables in memory need to match assumptions, unless they are the target of our patch. In our case, we don't want to involve any variables or registers. Therefore, we also want to avoid patching on code that involves absolute addressing.
 
-Finally, if we choose a spot that contains a `call` opcode, we will want to make sure that the expected state of the stack and registers are preserved before we replicate that function call.
+Finally, if we choose a spot that contains `push` or `call` opcodes, we will want to make sure that the expected state of the stack and registers are preserved before we return from our shim. Manipulation of the stack in this case can be tricky, but is possible.
 
-Take some time to look at the above screenshots and see if you can notice some of those patterns. When you are finished, see below for the color-annotated version of the same code.
+Take some time to look at the above screenshots and see if you can notice some patterns. When you are finished, see below for the color-annotated version of the same code.
 
 [[Call_Patch_Example/Debug2_End_Patch_Spots.PNG]]
 
-In this screenshot, the sections colored in black are completely unusable. While they may be suitable for adding patches, they appear only after the game loop is finished. In other words, if we were to patch the black section, our "Hello world!" message will only appear after "Save and Exit" is selected. The red section is technically usable, but not very quick to deal with. This is due to the usage of absolute addressing. If we were to patch this area, we would need to add new definitions just to reimplement the functionality of that area. Lastly, the blue area is suitable for quickly patching and dealing with the replacement code.
+In this screenshot, the code annotated in black is completely unusable. While it may be suitable for adding patches, it is executed only after the game loop is finished. In other words, if we were to patch the area in black, our "Hello world!" message will only appear after "Save and Exit" is selected. The code annotated in red is technically usable, but not very quick to deal with. This is due to the usage of absolute addressing. If we were to patch this area, we would need to add new function and variable definitions just to reimplement the functionality of that code. Lastly, the blue area is suitable for quickly patching and dealing with the replacement code.
 
 Take some time to look at the above screenshots and answer the following questions:
 
@@ -153,7 +153,7 @@ static struct Patch patches[] = {
 };
 ```
 
-Finally, we will use a combination of our answers to questions 2 and 3 to specify the patch size. While you could do the math in a hexadecimal calculator, it actually helps more with documentation purposes to perform the math within the code itself. There are no downsides to doing this, as the compiler will optimize the expression down to the correct answer. As a reminder, a call patch must be at least 5 bytes in size. You may notice also that our NOP patch is exactly 5 bytes, and will not have any effect on the program, after the other patches are applied. While this is true, the NOP patch would become necessary when the patch needs to clear out more than 5 bytes in size, so keep that in mind when working with call patches beyond this tutorial.
+Finally, we will use a combination of our answers to questions 2 and 3 to specify the patch size. While you could do the math in a hexadecimal calculator, it actually helps more with documentation purposes to perform the math within the code itself. There are no downsides to doing this, as the compiler will optimize the expression down to the correct answer. As a reminder, a call patch must be at least 5 bytes in size. You may notice also that our NOP patch is exactly 5 bytes, and will not have any effect on the program, after the other patches are applied. While this is true, the NOP patch would become necessary when a patch needs to clear out more than 5 bytes in size, so keep that in mind when working with call patches beyond this tutorial.
 
 ```C
 /* In src/hello_world.h */
@@ -233,7 +233,7 @@ _PopUpHelloWorld_Shim:
 
 I would recommend taking a look at the screenshot containing the code we are looking to replace. Take a look at the code that we have replaced and what we need to replicate. If we make one mistake, the game could crash or behave incorrectly. Spend some time on the implementation of this shim before scrolling down further.
 
-Here is the shim I would use for this job:
+Here is the shim I would use for this patch:
 
 ```ASM
 ; An underscore is prepended to functions declared __cdecl. Otherwise,
@@ -273,7 +273,7 @@ _PopUpHelloWorld_Shim:
     ; Call our function with the custom code.
     call _PopUpHelloWorld
 
-    ; Restore the value of the 3 caller-save registers. They must be
+    ; Restore the value of the 3 caller-saved registers. They must be
     ; restored in reverse-order of the pushes.
     pop edx
     pop ecx
