@@ -202,7 +202,7 @@ And define the function in `src/hello_world.c`.
 #include <stddef.h>
 #include <windows.h>
 
-void PopUpHelloWorld_Shim(void) {
+void PopUpHelloWorld(void) {
   MessageBoxW(NULL, L"Hello world!", L"Notice", MB_OK);
 }
 ```
