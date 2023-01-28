@@ -46,7 +46,7 @@ The offset is used to determine where within a Diablo II DLL to apply a patch.
 ## Data
 The patch payload. This may be a function pointer or a buffer containing bytes. There are predefined buffers in `src/patch_const.h`, with `kPatchNop` being a special case.
 
-Examples include an array of bytes (ex: `const unsigned char[256]`), function pointer (ex: `const void* (__fastcall *)(void)`), and string literal (ex: "hello world" or "\xC0\x01\xDE\xA0\xBE\xE0"). 
+Examples include an array of bytes (ex: `const unsigned char[256]`), function pointer (ex: `const void* (__fastcall *)(void)`), and string literal (ex: `"hello world"` or `"\xC0\x01\xDE\xA0\xBE\xE0"`). Note that string literals are null-terminated, so sizeof operations should be subtracted by 1 if the intention is to not include the null terminator character.
 
 ## Is Relative
 Determines whether the patch payload should be the supplied pointer, but with relative offset adjustment. The most common use case is for functions.
